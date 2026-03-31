@@ -1,0 +1,50 @@
+services:
+  # ---------------------------------------------
+  # BASELINE SERVICE (Without TurboQuant)
+  # ---------------------------------------------
+  llama-baseline:
+    build:
+      context: ./llama-cpp-turboquant
+      dockerfile: .devops/cpu.Dockerfile
+    image: llama-turboquant
+    container_name: llama-baseline
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./ai-models:/models
+    command: >
+      -m /models/qwen2.5-1.5b-q4_k_m.gguf
+      -c 16384
+      --host 0.0.0.0
+    profiles:
+      - baseline
+    deploy:
+      resources:
+        limits:
+          memory: 4g
+
+  # ---------------------------------------------
+  # TURBOQUANT SERVICE (With 4-bit KV Cache)
+  # ---------------------------------------------
+  llama-tq:
+    build:
+      context: ./llama-cpp-turboquant
+      dockerfile: .devops/cpu.Dockerfile
+    image: llama-turboquant
+    container_name: llama-tq
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./ai-models:/models
+    command: >
+      -m /models/qwen2.5-1.5b-q4_k_m.gguf
+      -c 16384
+      --cache-type-k turbo3
+      --cache-type-v turbo3
+      --host 0.0.0.0
+    profiles:
+      - turboquant
+    deploy:
+      resources:
+        limits:
+          memory: 4g
